@@ -8,6 +8,8 @@
  */
 #define PPE_DRV_V4_CONN_FLAG_RETURN_VALID 0x00000001
 					/* Return direction flow is valid. */
+#define PPE_DRV_V4_CONN_FLAG_SAWF_VALID 0x00000002
+					/* SAWF statistics is valid. */
 
 /*
  * Bit flags for flow entry.
@@ -209,6 +211,14 @@ struct ppe_drv_v4_conn_flow {
 	 */
 	uint32_t spi;
 #endif
+
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	/*
+	 * FLS connection
+	 */
+	void *fls_conn;
+#endif
+
 	/*
 	 * Statistics for this flow entry
 	 */

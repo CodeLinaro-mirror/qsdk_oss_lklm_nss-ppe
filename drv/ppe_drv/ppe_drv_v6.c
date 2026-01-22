@@ -13,6 +13,9 @@
 #include "ppe_drv.h"
 #include "tun/ppe_drv_tun.h"
 #include "tun/ppe_drv_tun_v6.h"
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+#include "ppe_drv_stc.h"
+#endif
 
 #ifdef CONFIG_NF_CONNTRACK_NPTV6_EXT
 #include <net/netfilter/nf_conntrack_nptv6_ext.h>
@@ -3932,6 +3935,15 @@ ppe_drv_ret_t ppe_drv_v6_flush(struct ppe_drv_v6_conn *cn)
 	}
 #endif
 
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	/*
+	 * Stop STC tracking for this connection.
+	 */
+	if (ppe_drv_v6_conn_flags_check(cn, PPE_DRV_V6_CONN_FLAG_SAWF_VALID)) {
+		ppe_stc_del_v6(cn);
+	}
+#endif
+
 	/*
 	 * Delete flow direction flow table entry first; interfaces released later.
 	 */
@@ -4771,6 +4783,21 @@ ppe_drv_ret_t ppe_drv_v6_destroy(struct ppe_drv_v6_rule_destroy *destroy)
 	if (ppe_drv_v6_conn_flow_flags_check(pcf, PPE_DRV_V6_CONN_FLAG_FLOW_HW_GRO)) {
 		BUG_ON(atomic_read(&p->gro_ctx.num_hw_gro_flows) <= 0);
 		atomic_dec(&p->gro_ctx.num_hw_gro_flows);
+	}
+#endif
+
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	/*
+	 * Stop STC tracking before deleting the HW flow table entries.
+	 * Calling ppe_stc_del_v6 after ppe_drv_v6_flow_del means the HW
+	 * counter slot stays bound to a deleted flow index until stc_del
+	 * runs, creating a contamination window.  It also means stc_del is
+	 * never called on the error return paths below, leaving the flow
+	 * permanently stuck in the STC taken_list.
+	 * The flush path already does this correctly (stc_del before flow_del).
+	 */
+	if (ppe_drv_v6_conn_flags_check(cn, PPE_DRV_V6_CONN_FLAG_SAWF_VALID)) {
+		ppe_stc_del_v6(cn);
 	}
 #endif
 
@@ -5946,6 +5973,27 @@ skip_npt6:
 		ppe_drv_stats_inc(&comm_stats->v6_create_fse_success);
 	}
 
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	/*
+	 * Flow will be pushed to SAWF block only if the following two conditions are satisfied.
+	 * 1. If the rule flag suggest that this flow is not already classified.
+	 * 2. If FLS module callbacks are registered with PPE
+	 * 3. If the flow is not a tunnel outer flow (FLS is skipped for outer
+	 *    tunnel flows, same as the SFE FLS handling).
+	 */
+	if ((create->rule_flags & PPE_DRV_V6_RULE_FLAG_TUNNEL_OUTER_FLOW) == PPE_DRV_V6_RULE_FLAG_TUNNEL_OUTER_FLOW) {
+		ppe_drv_trace("%p: Skip FLS (STC) enablement for tunnel outer flow\n", p);
+	} else if (((create->rule_flags & PPE_DRV_V6_RULE_FLAG_SAWF_FLOW_CLASSIFIED) != PPE_DRV_V6_RULE_FLAG_SAWF_FLOW_CLASSIFIED) && ppe_stc_fls_cb_registered()) {
+		if (!ppe_stc_add_v6(cn)) {
+			ppe_drv_warn("%p: STC statistics enablement failed for v6_flows; deaccelerate flow from PPE\n", p);
+			ret = PPE_DRV_RET_FAILURE_STC_CONFIG_FAIL;
+			goto fail;
+		}
+
+		ppe_drv_v6_conn_flags_set(cn, PPE_DRV_V6_CONN_FLAG_SAWF_VALID);
+	}
+#endif
+
 	/*
 	 * Add connection entry to the active connection list.
 	 */
@@ -6120,6 +6168,18 @@ static ppe_drv_ret_t ppe_drv_v6_unidir_rule_update(struct ppe_drv_v6_conn *conn,
 		ppe_drv_warn("%p: flow entry valid set failed for flow: %p", pcf, pcf->pf);
 		return PPE_DRV_RET_FLOW_ENTRY_UPDATE_FAIL;
 	}
+
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	/*
+	 * ppe_drv_flow_accel_enable() rewrites the full flow entry and
+	 * ppe_drv_flow_valid_set() does a read-modify-write on in_flow_tbl —
+	 * both clobber counter_id. Re-apply the sampling id now that the
+	 * flow entry is stable.
+	 */
+	if (ppe_drv_v6_conn_flags_check(conn, PPE_DRV_V6_CONN_FLAG_SAWF_VALID)) {
+		ppe_stc_sampling_id_update_v6(conn, pcf->pf->index);
+	}
+#endif
 
 	pcf->no_stats_update = false;
 	return PPE_DRV_RET_SUCCESS;
