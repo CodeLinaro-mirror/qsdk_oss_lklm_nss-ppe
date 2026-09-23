@@ -101,17 +101,17 @@ struct ppe_drv_v6_conn *ppe_drv_v6_conn_tun_conn_get(struct ppe_drv_v6_5tuple *t
 			continue;
 		}
 
-		if (!(ppe_drv_v6_addr_equal(cn->pcf.match_src_ip, tuple->flow_ip) &&
-			ppe_drv_v6_addr_equal(cn->pcf.match_dest_ip, tuple->return_ip)) &&
-			!(ppe_drv_v6_addr_equal(cn->pcr.match_src_ip, tuple->flow_ip) &&
-			ppe_drv_v6_addr_equal(cn->pcr.match_dest_ip, tuple->return_ip))) {
-			continue;
+		if (ppe_drv_v6_addr_equal(cn->pcf.match_src_ip, tuple->flow_ip) &&
+			ppe_drv_v6_addr_equal(cn->pcf.match_dest_ip, tuple->return_ip) &&
+			(cn->pcf.match_src_ident == tuple->flow_ident) &&
+			(cn->pcf.match_dest_ident == tuple->return_ident)) {
+			return cn;
 		}
 
-		if (((cn->pcf.match_src_ident == tuple->flow_ident) &&
-			(cn->pcf.match_dest_ident == tuple->return_ident)) ||
-			((cn->pcr.match_src_ident == tuple->flow_ident) &&
-			(cn->pcr.match_dest_ident == tuple->return_ident))) {
+		if (ppe_drv_v6_addr_equal(cn->pcr.match_src_ip, tuple->flow_ip) &&
+			ppe_drv_v6_addr_equal(cn->pcr.match_dest_ip, tuple->return_ip) &&
+			(cn->pcr.match_src_ident == tuple->flow_ident) &&
+			(cn->pcr.match_dest_ident == tuple->return_ident)) {
 			return cn;
 		}
 	}
@@ -134,7 +134,9 @@ bool ppe_drv_tun_v6_get_conn_flow(struct ppe_drv_v6_5tuple *tuple, struct ppe_dr
 	}
 
 	if (ppe_drv_v6_addr_equal(cn->pcf.match_src_ip, tuple->flow_ip) &&
-			ppe_drv_v6_addr_equal(cn->pcf.match_dest_ip, tuple->return_ip)) {
+			ppe_drv_v6_addr_equal(cn->pcf.match_dest_ip, tuple->return_ip) &&
+			(cn->pcf.match_src_ident == tuple->flow_ident) &&
+			(cn->pcf.match_dest_ident == tuple->return_ident)) {
 		*pcf = &cn->pcf;
 		*pcr = &cn->pcr;
 	} else {

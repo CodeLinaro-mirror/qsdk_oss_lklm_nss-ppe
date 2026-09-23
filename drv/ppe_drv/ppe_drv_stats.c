@@ -167,6 +167,7 @@ static const char * const ppe_drv_comm_stats_flow_conn_str[] = {
 	"v4_create_fail_mem",			/* No of v4 create failure due to OOM */
 	"v4_create_fail_conn",			/* No of v4 create failure due to invalid parameters */
 	"v4_create_fail_collision",		/* No of v4 create failure due to connection already exist */
+	"v4_create_fail_tuple_duplicate",	/* No of v4 create failure due to duplicate tuple */
 	"v4_unknown_interface",			/* No of v4 create failure due to invalid IF */
 	"v4_create_fail_invalid_rx_if",		/* No of v4 create failure due to invalid Rx IF */
 	"v4_create_fail_invalid_tx_if",		/* No of v4 create failure due to invalid Tx IF */
@@ -248,6 +249,7 @@ static const char * const ppe_drv_comm_stats_flow_conn_str[] = {
 	"v6_create_fail_mem",			/* No of v6 create failure due to OOM */
 	"v6_create_fail_conn",			/* No of v6 create failure due to invalid parameters */
 	"v6_create_fail_collision",		/* No of v6 create failure due to connection already exist */
+	"v6_create_fail_tuple_duplicate",	/* No of v6 create failure due to duplicate tuple */
 	"v6_create_fail_invalid_rx_if",		/* No of v6 create failure due to invalid Rx IF */
 	"v6_create_fail_invalid_tx_if",		/* No of v6 create failure due to invalid Tx IF */
 	"v6_create_fail_invalid_rx_port",	/* No of v6 create failure due to invalid Rx Port */
@@ -337,6 +339,7 @@ static const char * const ppe_drv_comm_stats_tun_conn_str[] = {
 	"v4_tun_create_fail_mem",		/* No of v4 create failure due to OOM */
 	"v4_tun_create_fail_conn",		/* No of v4 create failure due to invalid parameters */
 	"v4_tun_create_fail_collision",		/* No of v4 create failure due to connection already exist */
+	"v4_tun_create_fail_tuple_duplicate",	/* No of v4 create failure due to duplicate tuple */
 	"v4_tun_unknown_interface",		/* No of v4 create failure due to invalid IF */
 	"v4_tun_create_fail_invalid_rx_if",	/* No of v4 create failure due to invalid Rx IF */
 	"v4_tun_create_fail_invalid_tx_if",	/* No of v4 create failure due to invalid Tx IF */
@@ -419,6 +422,7 @@ static const char * const ppe_drv_comm_stats_tun_conn_str[] = {
 	"v6_tun_create_fail_mem",		/* No of v6 create failure due to OOM */
 	"v6_tun_create_fail_conn",		/* No of v6 create failure due to invalid parameters */
 	"v6_tun_create_fail_collision",		/* No of v6 create failure due to connection already exist */
+	"v6_tun_create_fail_tuple_duplicate",	/* No of v6 create failure due to duplicate tuple */
 	"v6_tun_create_fail_invalid_rx_if",	/* No of v6 create failure due to invalid Rx IF */
 	"v6_tun_create_fail_invalid_tx_if",	/* No of v6 create failure due to invalid Tx IF */
 	"v6_tun_create_fail_invalid_rx_port",	/* No of v6 create failure due to invalid Rx Port */

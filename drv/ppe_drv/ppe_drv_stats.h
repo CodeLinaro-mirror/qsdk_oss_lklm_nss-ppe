@@ -110,6 +110,7 @@ struct ppe_drv_comm_stats {
 	atomic64_t v4_create_fail_mem;			/* No of v4 create failure due to OOM */
 	atomic64_t v4_create_fail_conn;			/* No of v4 create failure due to invalid parameters */
 	atomic64_t v4_create_fail_collision;		/* No of v4 create failure due to connection already exist */
+	atomic64_t v4_create_fail_tuple_duplicate;	/* No of v4 create failure due to duplicate tuple */
 	atomic64_t v4_unknown_interface;		/* No of v4 create failure due to invalid IF */
 	atomic64_t v4_create_fail_invalid_rx_if;	/* No of v4 create failure due to invalid Rx IF */
 	atomic64_t v4_create_fail_invalid_tx_if;	/* No of v4 create failure due to invalid Tx IF */
@@ -191,6 +192,7 @@ struct ppe_drv_comm_stats {
 	atomic64_t v6_create_fail_mem;			/* No of v6 create failure due to OOM */
 	atomic64_t v6_create_fail_conn;			/* No of v6 create failure due to invalid parameters */
 	atomic64_t v6_create_fail_collision;		/* No of v6 create failure due to connection already exist */
+	atomic64_t v6_create_fail_tuple_duplicate;	/* No of v6 create failure due to duplicate tuple */
 	atomic64_t v6_create_fail_invalid_rx_if;	/* No of v6 create failure due to invalid Rx IF */
 	atomic64_t v6_create_fail_invalid_tx_if;	/* No of v6 create failure due to invalid Tx IF */
 	atomic64_t v6_create_fail_invalid_rx_port;	/* No of v6 create failure due to invalid Rx Port */

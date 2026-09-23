@@ -4226,6 +4226,24 @@ ppe_drv_ret_t ppe_drv_v4_create(struct ppe_drv_v4_rule_create *create)
 	comm_stats = &p->stats.comm_stats[PPE_DRV_CONN_TYPE_FLOW];
 
 	/*
+	 * Reject ambiguous loopback flows where source and destination identities are identical.
+	 * This prevents hardware lookup collisions in the PPE.
+	 */
+	if ((create->tuple.flow_ip == create->tuple.return_ip) &&
+		(create->tuple.flow_ident == create->tuple.return_ident)) {
+		ppe_drv_stats_inc(&comm_stats->v4_create_fail_tuple_duplicate);
+		ppe_drv_trace("%p: Rejecting ambiguous loopback flow: SIP == DIP\n", create);
+		return PPE_DRV_RET_FAILURE_TUPLE_DUPLICATE;
+	}
+
+	if ((create->conn_rule.flow_ip_xlate == create->conn_rule.return_ip_xlate) &&
+		(create->conn_rule.flow_ident_xlate == create->conn_rule.return_ident_xlate)) {
+		ppe_drv_stats_inc(&comm_stats->v4_create_fail_tuple_duplicate);
+		ppe_drv_trace("%p: Rejecting ambiguous loopback flow: X_SIP == X_DIP\n", create);
+		return PPE_DRV_RET_FAILURE_TUPLE_DUPLICATE;
+	}
+
+	/*
 	 * Check if PPE assist is required for the given interface; if yes
 	 * then we should avoid accelerating these flows in PPE and should
 	 * fallback to RFS specific API calls.

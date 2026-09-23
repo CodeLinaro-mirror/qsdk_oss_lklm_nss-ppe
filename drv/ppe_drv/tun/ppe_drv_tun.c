@@ -833,13 +833,15 @@ bool ppe_drv_tun_detach_mapt_v4_to_v6(struct ppe_drv_v4_conn *cn)
 	 * rule is already torn down.
 	 */
 	pcf_v6 = pcf->pf->mapt_info.mapt_v6;
-	ppe_drv_trace("%px: MAP-T detach cached v6: (%pI6c:%u -> %pI6c:%u) proto=%u\n",
-			cn,
-			pcf_v6->match_src_ip,
-			pcf_v6->match_src_ident,
-			pcf_v6->match_dest_ip,
-			pcf_v6->match_dest_ident,
-			pcf_v6->match_protocol);
+	if (pcf_v6) {
+		ppe_drv_trace("%px: MAP-T detach cached v6: (%pI6c:%u -> %pI6c:%u) proto=%u\n",
+				cn,
+				pcf_v6->match_src_ip,
+				pcf_v6->match_src_ident,
+				pcf_v6->match_dest_ip,
+				pcf_v6->match_dest_ident,
+				pcf_v6->match_protocol);
+	}
 
 	ppe_drv_flow_v4_detach_mapt_v6_conn(pcf);
 	ppe_drv_flow_v4_detach_mapt_v6_conn(pcr);
@@ -1048,6 +1050,7 @@ static bool ppe_drv_tun_mapt_translate_v6_to_v4(bool is_flow_dir, struct net_dev
 			ppe_drv_trace("%p: Could not find translation pair for v4 address\n", pcf_v6);
 			return false;
 		}
+
 		tuple.flow_ip = ntohl(saddr_v4);
 		tuple.return_ip = ntohl(daddr_v4);
 		tuple.flow_ident = sport;
