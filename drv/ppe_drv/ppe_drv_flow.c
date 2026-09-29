@@ -442,7 +442,10 @@ static bool ppe_drv_flow_v6_flow_cookie48b_get(struct ppe_drv_v6_conn_flow *pcf,
 			}
 
 			memcpy(&flow_qos->cookie_48b, &tmp, sizeof(flow_qos->cookie_48b));
-			ppe_drv_trace("cookie_48b %llx\n", tmp);
+			ppe_drv_trace("%p: v6 Wi-Fi 8 PPEDS cookie48b: stream_id=%u ast_info=0x%x wifi_qos=0x%x cookie=0x%llx\n",
+					pcf, pcf->fl_mdata.tree_id_data.wifi_metadata.stream_id,
+					pcf->fl_mdata.tree_id_data.wifi_metadata.ast_info,
+					wifi_qos, tmp);
 
 			flow_qos->type = FAL_FLOW_QOS_TYPE_COOKIE_48B;
 			break;
@@ -2208,7 +2211,10 @@ static bool ppe_drv_flow_v4_flow_cookie48b_get(struct ppe_drv_v4_conn_flow *pcf,
 			}
 
 			memcpy(&flow_qos->cookie_48b, &tmp, sizeof(flow_qos->cookie_48b));
-			ppe_drv_trace("cookie_48b %llx\n", tmp);
+			ppe_drv_trace("%p: v4 Wi-Fi 8 PPEDS cookie48b: stream_id=%u ast_info=0x%x wifi_qos=0x%x cookie=0x%llx\n",
+					pcf, pcf->fl_mdata.tree_id_data.wifi_metadata.stream_id,
+					pcf->fl_mdata.tree_id_data.wifi_metadata.ast_info,
+					wifi_qos, tmp);
 			break;
 
 		case PPE_DRV_TREE_ID_TYPE_NONE:

@@ -1330,6 +1330,11 @@ ppe_drv_ret_t ppe_drv_v4_conn_fill(struct ppe_drv_v4_rule_create *create, struct
 				fc_metadata.type.sawf.sawf_mark = sawf_rule->flow_mark;
 				ppe_drv_v4_conn_flow_metadata_set(pcf, &fc_metadata, PPE_DRV_TREE_ID_TYPE_SAWF);
 				ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLOW_METADATA_TYPE_WIFI_INFO);
+
+				if (create->sawf_rule.flow_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID) {
+					pcf->fl_mdata.tree_id_data.wifi_metadata.stream_id = create->sawf_rule.flow_stream_id;
+					ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID);
+				}
 			}
 		}
 
@@ -1391,30 +1396,37 @@ ppe_drv_ret_t ppe_drv_v4_conn_fill(struct ppe_drv_v4_rule_create *create, struct
 					ppe_drv_v4_conn_flow_metadata_set(pcf, &fc_metadata, PPE_DRV_TREE_ID_TYPE_MLO_ASSIST);
 			}
 
-			if (valid_flags & PPE_DRV_V4_VALID_FLAG_FLOW_WIFI_DS) {
-				if (create->wifi_rule.flow_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO) {
-					pcf->fl_mdata.tree_id_data.wifi_metadata.ast_info = create->wifi_rule.flow_ast_info;
-					ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_AST_VALID);
-				}
-
-				if (create->wifi_rule.flow_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID) {
-					pcf->fl_mdata.tree_id_data.wifi_metadata.stream_id = create->wifi_rule.flow_stream_id;
-					ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID);
-				}
-
-				if (create->wifi_rule.flow_peer_id != PPE_DRV_WIFI_INVALID_PEER_ID) {
-					pcf->fl_mdata.tree_id_data.wifi_metadata.peer_id = create->wifi_rule.flow_peer_id;
-					ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_PEER_ID_VALID);
-				}
-
-				/*
-				 * Set tree_id type only once if AST info or stream ID is valid
-				 */
-				if (create->wifi_rule.flow_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO ||
-				    create->wifi_rule.flow_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID) {
-					pcf->fl_mdata.tree_id_data.type = PPE_DRV_TREE_ID_TYPE_WIFI8_PPEDS;
-				}
+			if (create->wifi_rule.flow_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID &&
+					!ppe_drv_v4_conn_flow_flags_check(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID)) {
+				pcf->fl_mdata.tree_id_data.wifi_metadata.stream_id = create->wifi_rule.flow_stream_id;
+				ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID);
+				ppe_drv_trace("%p: v4 flow Wi-Fi stream_id=%u\n",
+						pcf, create->wifi_rule.flow_stream_id);
 			}
+		}
+
+		/*
+		 * Handle Wi-Fi 8 PPE-DS stream_id independently of WIFI_TAG.
+		 * When FLOW_WIFI_DS is set from the SAWF/emesh path (no WIFI_TAG),
+		 * program stream_id and set PPE_DRV_TREE_ID_TYPE_WIFI8_PPEDS.
+		 */
+		if (valid_flags & PPE_DRV_V4_VALID_FLAG_FLOW_WIFI_DS) {
+			if (create->wifi_rule.flow_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO) {
+				pcf->fl_mdata.tree_id_data.wifi_metadata.ast_info = create->wifi_rule.flow_ast_info;
+				ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_AST_VALID);
+			}
+
+			if (create->wifi_rule.flow_peer_id != PPE_DRV_WIFI_INVALID_PEER_ID) {
+				pcf->fl_mdata.tree_id_data.wifi_metadata.peer_id = create->wifi_rule.flow_peer_id;
+				ppe_drv_v4_conn_flow_flags_set(pcf, PPE_DRV_V4_CONN_FLAG_WIFI_PEER_ID_VALID);
+			}
+
+			if (create->wifi_rule.flow_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO)
+				pcf->fl_mdata.tree_id_data.type = PPE_DRV_TREE_ID_TYPE_WIFI8_PPEDS;
+
+			ppe_drv_trace("%p: v4 flow Wi-Fi 8 PPEDS: ast_info=0x%x peer_id=%u\n",
+					pcf, create->wifi_rule.flow_ast_info,
+					create->wifi_rule.flow_peer_id);
 		}
 
 		if (valid_flags & PPE_DRV_V4_VALID_FLAG_VLAN) {
@@ -1710,6 +1722,11 @@ ppe_drv_ret_t ppe_drv_v4_conn_fill(struct ppe_drv_v4_rule_create *create, struct
 				fc_metadata.type.sawf.sawf_mark = sawf_rule->return_mark;
 				ppe_drv_v4_conn_flow_metadata_set(pcr, &fc_metadata, PPE_DRV_TREE_ID_TYPE_SAWF);
 				ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLOW_METADATA_TYPE_WIFI_INFO);
+
+				if (create->sawf_rule.return_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID) {
+					pcr->fl_mdata.tree_id_data.wifi_metadata.stream_id = create->sawf_rule.return_stream_id;
+					ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID);
+				}
 			}
 		}
 
@@ -1771,30 +1788,37 @@ ppe_drv_ret_t ppe_drv_v4_conn_fill(struct ppe_drv_v4_rule_create *create, struct
 					ppe_drv_v4_conn_flow_metadata_set(pcr, &fc_metadata, PPE_DRV_TREE_ID_TYPE_MLO_ASSIST);
 			}
 
-			if (valid_flags & PPE_DRV_V4_VALID_FLAG_RETURN_WIFI_DS) {
-				if (create->wifi_rule.return_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO) {
-					pcr->fl_mdata.tree_id_data.wifi_metadata.ast_info = create->wifi_rule.return_ast_info;
-					ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_AST_VALID);
-				}
-
-				if (create->wifi_rule.return_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID) {
-					pcr->fl_mdata.tree_id_data.wifi_metadata.stream_id = create->wifi_rule.return_stream_id;
-					ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID);
-				}
-
-				if (create->wifi_rule.return_peer_id != PPE_DRV_WIFI_INVALID_PEER_ID) {
-					pcr->fl_mdata.tree_id_data.wifi_metadata.peer_id = create->wifi_rule.return_peer_id;
-					ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_PEER_ID_VALID);
-				}
-
-				/*
-				 * Set tree_id type only once if AST info or stream ID is valid
-				 */
-				if (create->wifi_rule.return_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO ||
-				    create->wifi_rule.return_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID) {
-					pcr->fl_mdata.tree_id_data.type = PPE_DRV_TREE_ID_TYPE_WIFI8_PPEDS;
-				}
+			if (create->wifi_rule.return_stream_id != PPE_DRV_WIFI_INVALID_STREAM_ID &&
+					!ppe_drv_v4_conn_flow_flags_check(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID)) {
+				pcr->fl_mdata.tree_id_data.wifi_metadata.stream_id = create->wifi_rule.return_stream_id;
+				ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_STREAM_ID_VALID);
+				ppe_drv_trace("%p: v4 return Wi-Fi stream_id=%u\n",
+						pcr, create->wifi_rule.return_stream_id);
 			}
+		}
+
+		/*
+		 * Handle Wi-Fi 8 PPE-DS stream_id independently of WIFI_TAG.
+		 * When RETURN_WIFI_DS is set from the SAWF/emesh path (no WIFI_TAG),
+		 * program stream_id and set PPE_DRV_TREE_ID_TYPE_WIFI8_PPEDS.
+		 */
+		if (valid_flags & PPE_DRV_V4_VALID_FLAG_RETURN_WIFI_DS) {
+			if (create->wifi_rule.return_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO) {
+				pcr->fl_mdata.tree_id_data.wifi_metadata.ast_info = create->wifi_rule.return_ast_info;
+				ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_AST_VALID);
+			}
+
+			if (create->wifi_rule.return_peer_id != PPE_DRV_WIFI_INVALID_PEER_ID) {
+				pcr->fl_mdata.tree_id_data.wifi_metadata.peer_id = create->wifi_rule.return_peer_id;
+				ppe_drv_v4_conn_flow_flags_set(pcr, PPE_DRV_V4_CONN_FLAG_WIFI_PEER_ID_VALID);
+			}
+
+			if (create->wifi_rule.return_ast_info != PPE_DRV_WIFI_INVALID_AST_INFO)
+				pcr->fl_mdata.tree_id_data.type = PPE_DRV_TREE_ID_TYPE_WIFI8_PPEDS;
+
+			ppe_drv_trace("%p: v4 return Wi-Fi 8 PPEDS: ast_info=0x%x peer_id=%u\n",
+					pcr, create->wifi_rule.return_ast_info,
+					create->wifi_rule.return_peer_id);
 		}
 
 		if (valid_flags & PPE_DRV_V4_VALID_FLAG_VLAN) {
