@@ -441,6 +441,36 @@ typedef void (*ds_node_freq_get_func_t)(int node_id, struct ppe_ds_wlan_node_fre
  */
 typedef bool (*ds_fw_recovery_notifier_func_t)(int ppeds_node_id);
 
+/*
+ * pps_cb_t
+ *	NSS PTP PPS_IN/PPS_OUT interrupt callback.
+ *
+ *	Called from threaded-IRQ context with rcu_read_lock() held each time
+ *	the PPS pulse fires; the callback must not sleep or block.
+ *
+ * @param[in] app_data Private data passed at registration, returned unchanged
+ * @param[in] timestamp_ns NSS PTP time of the pulse in UTC nanoseconds
+ */
+typedef void (*pps_cb_t)(void *app_data, u64 timestamp_ns);
+
+/*
+ * pps_register_cb_func_t
+ *	Callback to register an NSS PTP PPS_IN/PPS_OUT interrupt callback.
+ *
+ *	Only one callback can be registered at a time per PPS signal; a new
+ *	registration replaces any previously registered callback.
+ *
+ * @param[in] app_data Private data passed back to cb on each call
+ * @param[in] cb PPS interrupt callback
+ */
+typedef void (*pps_register_cb_func_t)(void *app_data, pps_cb_t cb);
+
+/*
+ * pps_unregister_cb_func_t
+ *	Callback to unregister an NSS PTP PPS_IN/PPS_OUT interrupt callback.
+ */
+typedef void (*pps_unregister_cb_func_t)(void);
+
 /**
  * nss_plugins_ops
  * 	Data structure for NSS Plugin ops
@@ -462,6 +492,10 @@ struct nss_plugins_ops {
 	get_rxfill_ring_info_func_t get_rxfill_ring_info;	/**< Callback to get RxFill ring filled-count info */
 	ds_node_freq_get_func_t get_ds_node_freq;	/**< Callback to get WiFi SoC node radio channel frequency range */
 	ds_fw_recovery_notifier_func_t ds_fw_recovery_notifier;	/**< Callback for PPE-DS FW recovery notifier */
+	pps_register_cb_func_t pps_in_register_cb;	/**< Callback to register NSS PTP PPS_IN interrupt callback */
+	pps_unregister_cb_func_t pps_in_unregister_cb;	/**< Callback to unregister NSS PTP PPS_IN interrupt callback */
+	pps_register_cb_func_t pps_out_register_cb;	/**< Callback to register NSS PTP PPS_OUT interrupt callback */
+	pps_unregister_cb_func_t pps_out_unregister_cb;	/**< Callback to unregister NSS PTP PPS_OUT interrupt callback */
 };
 
 /*
