@@ -242,13 +242,13 @@ static int ppe_tun_rps_rules_show(struct seq_file *m, void __attribute__((unused
 			if (sip_all_zero) {
 				seq_puts(m, "  Flow SIP: Any (Wildcard)\n");
 			} else {
-				seq_printf(m, "  Flow SIP: %pI6\n", v6->flow_ip);
+				ppe_tun_rps_ipv6_print(m, "  Flow SIP: ", v6->flow_ip);
 			}
 
 			if (dip_all_zero) {
 				seq_puts(m, "  Return DIP: Any (Wildcard)\n");
 			} else {
-				seq_printf(m, "  Return DIP: %pI6\n", v6->return_ip);
+				ppe_tun_rps_ipv6_print(m, "  Return DIP: ", v6->return_ip);
 			}
 
 			if (v6->protocol == 0) {

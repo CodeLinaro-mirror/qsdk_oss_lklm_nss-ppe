@@ -50,8 +50,8 @@ static void ppe_tun_rps_rule_dump(void *rule, bool is_create)
 			ppe_tun_rps_info("SIP IPv4: %pI4\n", &prpsc->cmn.flow_ip[0]);
 			ppe_tun_rps_info("DIP IPv4: %pI4\n", &prpsc->cmn.return_ip[0]);
 		} else {
-			ppe_tun_rps_info("SIP IPv6: %pI6\n", prpsc->cmn.flow_ip);
-			ppe_tun_rps_info("DIP IPv6: %pI6\n", prpsc->cmn.return_ip);
+			ppe_tun_rps_ipv6_print(NULL, "SIP IPv6: ", prpsc->cmn.flow_ip);
+			ppe_tun_rps_ipv6_print(NULL, "DIP IPv6: ", prpsc->cmn.return_ip);
 		}
 
 		/*
@@ -117,8 +117,8 @@ static void ppe_tun_rps_rule_dump(void *rule, bool is_create)
 			ppe_tun_rps_info("SIP IPv4: %pI4\n", &prpsd->cmn.flow_ip[0]);
 			ppe_tun_rps_info("DIP IPv4: %pI4\n", &prpsd->cmn.return_ip[0]);
 		} else {
-			ppe_tun_rps_info("SIP IPv6: %pI6\n", prpsd->cmn.flow_ip);
-			ppe_tun_rps_info("DIP IPv6: %pI6\n", prpsd->cmn.return_ip);
+			ppe_tun_rps_ipv6_print(NULL, "SIP IPv6: ", prpsd->cmn.flow_ip);
+			ppe_tun_rps_ipv6_print(NULL, "DIP IPv6: ", prpsd->cmn.return_ip);
 		}
 	}
 }
