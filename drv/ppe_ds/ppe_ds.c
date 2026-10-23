@@ -1440,6 +1440,24 @@ int ppe_ds_wlan_instance_start(struct ppe_ds *node,
 EXPORT_SYMBOL(ppe_ds_wlan_instance_start);
 
 /*
+ * ppe_ds_wlan_fw_recovery_notifier()
+ *	PPE-DS WLAN FW recovery notifier API.
+ */
+bool ppe_ds_wlan_fw_recovery_notifier(struct ppe_ds *node)
+{
+	nss_dp_ppeds_handle_t *edma_handle = node->edma_handle;
+	struct nss_dp_ppeds_ops *dp_ops = node->dp_ops;
+
+	if (!dp_ops || !dp_ops->fw_recovery_notifier) {
+		ppe_ds_err("NULL FW recovery notifier API\n");
+		return false;
+	}
+
+	return dp_ops->fw_recovery_notifier(edma_handle);
+}
+EXPORT_SYMBOL(ppe_ds_wlan_fw_recovery_notifier);
+
+/*
  * ppe_ds_wlan_inst_free()
  *	PPE-DS WLAN instance free API
  */

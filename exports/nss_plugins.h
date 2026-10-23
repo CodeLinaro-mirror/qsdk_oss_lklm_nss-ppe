@@ -430,6 +430,17 @@ typedef void (*get_rxfill_ring_info_func_t)(int ppeds_node_id,
  */
 typedef void (*ds_node_freq_get_func_t)(int node_id, struct ppe_ds_wlan_node_freq *freq);
 
+/*
+ * ds_fw_recovery_notifier_func_t
+ *	Callback for PPE-DS FW recovery notifier.
+ *
+ * @param[in] ppeds_node_id Index of PPE-DS node configuration
+ *
+ * @return
+ * True on success, false on failure
+ */
+typedef bool (*ds_fw_recovery_notifier_func_t)(int ppeds_node_id);
+
 /**
  * nss_plugins_ops
  * 	Data structure for NSS Plugin ops
@@ -450,6 +461,7 @@ struct nss_plugins_ops {
 	update_vp_config_func_t vp_cfg_update; 		/**< Callback to update VP config */
 	get_rxfill_ring_info_func_t get_rxfill_ring_info;	/**< Callback to get RxFill ring filled-count info */
 	ds_node_freq_get_func_t get_ds_node_freq;	/**< Callback to get WiFi SoC node radio channel frequency range */
+	ds_fw_recovery_notifier_func_t ds_fw_recovery_notifier;	/**< Callback for PPE-DS FW recovery notifier */
 };
 
 /*

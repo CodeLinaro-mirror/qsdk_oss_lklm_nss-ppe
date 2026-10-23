@@ -235,6 +235,20 @@ void *ppe_ds_wlan_get_intr_ctxt(struct ppe_ds *node);
 void ppe_ds_wlan_service_status_update(struct ppe_ds *node, bool enable);
 
 /**
+ * ppe_ds_wlan_fw_recovery_notifier
+ *	PPE-DS FW recovery notifier API
+ *
+ * @datatypes
+ * ppe_ds
+ *
+ * @param[in] node   PPE-DS node
+ *
+ * @return
+ * True on success, false on failure
+ */
+bool ppe_ds_wlan_fw_recovery_notifier(struct ppe_ds *node);
+
+/**
  * ppe_ds_wlan_get_rxfill_ring_info
  *	Get RxFill ring filled-count information
  *
