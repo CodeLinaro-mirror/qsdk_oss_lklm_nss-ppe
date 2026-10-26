@@ -1073,6 +1073,27 @@ exit:
 EXPORT_SYMBOL(ppe_tun_hybrid_ol_ctx_get);
 
 /*
+ * ppe_tun_cfg_pending()
+ *	Return true if the netdev is a PPE tunnel whose configuration is not complete yet.
+ *	Returns false for a configured tunnel and for a netdev that is not a PPE tunnel.
+ */
+bool ppe_tun_cfg_pending(struct net_device *dev)
+{
+	struct ppe_tun *tun = ppe_tun_get_tun_by_netdev_and_ref(dev);
+	bool pending;
+
+	if (!tun) {
+		return false;
+	}
+
+	pending = !(READ_ONCE(tun->state) & PPE_TUN_STATE_CONFIGURED);
+	ppe_tun_deref(tun);
+
+	return pending;
+}
+EXPORT_SYMBOL(ppe_tun_cfg_pending);
+
+/*
  * ppe_tun_free()
  *	Free a struct ppe_tun
  */
