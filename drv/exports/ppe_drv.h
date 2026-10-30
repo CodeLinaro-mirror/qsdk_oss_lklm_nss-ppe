@@ -102,7 +102,7 @@
 
 #define PPE_DRV_WIFI_INVALID_AST_INFO		0xFFFF
 #define PPE_DRV_WIFI_INVALID_PEER_ID		0xFFFF
-#define PPE_DRV_WIFI_INVALID_STREAM_ID		0xFF
+#define PPE_DRV_WIFI_INVALID_STREAM_ID		0xFFFF
 
 /*
  * SPI value update
@@ -332,6 +332,8 @@ struct ppe_drv_service_class_rule {
 	uint8_t flow_service_class;	/**< Service class id in flow direction. */
 	uint8_t return_service_class;	/**< Service class id in return direction. */
 	uint16_t valid_flags;		/**< Flags associated with SAWF mark update. */
+	uint16_t flow_stream_id;		/**< Flow direction WLAN stream ID for Wi-Fi 8 PPE-DS telemetry. */
+	uint16_t return_stream_id;	/**< Return direction WLAN stream ID for Wi-Fi 8 PPE-DS telemetry. */
 };
 
 /**
@@ -345,8 +347,8 @@ struct ppe_drv_wifi_mdata_rule {
 	uint32_t return_ds_node_mdata;	/**< DS metadata in return direction. */
 	uint16_t flow_ast_info;		/**< Flow direction WLAN peer AST info (cache_id + idx merged) */
 	uint16_t return_ast_info;		/**< Return direction WLAN peer AST info (cache_id + idx merged) */
-	uint8_t flow_stream_id;		/**< Flow direction WLAN stream ID for telemetry */
-	uint8_t return_stream_id;		/**< return direction WLAN stream ID for telemetry */
+	uint16_t flow_stream_id;		/**< Flow direction WLAN stream ID for telemetry */
+	uint16_t return_stream_id;		/**< return direction WLAN stream ID for telemetry */
 	uint16_t flow_peer_id;		/**< Flow direction WLAN peer ID */
 	uint16_t return_peer_id;		/**< return direction WLAN peer ID */
 };

@@ -82,7 +82,7 @@ struct ppe_drv_flow_sawf_metadata {
 struct ppe_drv_flow_wifi_metadata {
 	uint16_t ast_info;		/* WLAN peer AST cache set ID and AST index*/
 	uint16_t peer_id;		/* WLAN HW peer ID */
-	uint8_t stream_id;		/* WLAN stream ID for telemetry */
+	uint16_t stream_id;		/* WLAN stream ID for telemetry */
 };
 
 /*
