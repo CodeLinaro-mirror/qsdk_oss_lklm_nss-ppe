@@ -35,11 +35,6 @@
 					/* Flow is VP valid when VP rule comes in DS user type */
 #define PPE_DRV_V6_CONN_FLAG_BRIDGE_VLAN_NETDEV 0x00000400
 					/* Flow is via bridge VLAN netdev */
-
-#ifdef PPE_DRV_SRC_INTERFACE_CHECK
-#define PPE_DRV_V6_CONN_FLOW_FLAG_SRC_INTERFACE_CHECK 0x00000400
-					/* source interface check */
-#endif
 #define PPE_DRV_V6_CONN_FLAG_FLOW_IGMAC_VALID 0x00000800
 #define PPE_DRV_V6_CONN_FLAG_FLOW_OFFLOAD_DISABLED 0x00001000
 					/* Flow has the PPE offload disabled */
@@ -103,6 +98,11 @@
 #ifdef PPE_DRV_DDRQ_ENABLE
 #define PPE_DRV_V6_CONN_FLAG_FLOW_DDRQ_VLAN_IF	0x2000000000ULL
 						/* Flow had Rx/Tx VLAN interface for DDRQ checks */
+#endif
+
+#ifdef PPE_DRV_SRC_INTERFACE_CHECK
+#define PPE_DRV_V6_CONN_FLOW_FLAG_SRC_INTERFACE_CHECK 0x4000000000ULL
+					/* source interface check */
 #endif
 
 #ifdef PPE_DRV_NPTV6_HW_SUPPORT
