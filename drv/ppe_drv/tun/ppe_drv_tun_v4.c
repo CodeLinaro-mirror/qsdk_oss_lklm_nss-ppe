@@ -100,17 +100,17 @@ struct ppe_drv_v4_conn *ppe_drv_v4_conn_tun_conn_get(struct ppe_drv_v4_5tuple *t
 			continue;
 		}
 
-		if (!(ppe_drv_v4_addr_equal(cn->pcf.match_src_ip, tuple->flow_ip) &&
-					ppe_drv_v4_addr_equal(cn->pcf.match_dest_ip, tuple->return_ip)) &&
-				!(ppe_drv_v4_addr_equal(cn->pcr.match_src_ip, tuple->flow_ip) &&
-					ppe_drv_v4_addr_equal(cn->pcr.match_dest_ip, tuple->return_ip))) {
-			continue;
+		if (ppe_drv_v4_addr_equal(cn->pcf.match_src_ip, tuple->flow_ip) &&
+			ppe_drv_v4_addr_equal(cn->pcf.match_dest_ip, tuple->return_ip) &&
+			(cn->pcf.match_src_ident == tuple->flow_ident) &&
+			(cn->pcf.match_dest_ident == tuple->return_ident)) {
+			return cn;
 		}
 
-		if (((cn->pcf.match_src_ident == tuple->flow_ident) &&
-					(cn->pcf.match_dest_ident == tuple->return_ident)) ||
-				((cn->pcr.match_src_ident == tuple->flow_ident) &&
-				 (cn->pcr.match_dest_ident == tuple->return_ident))) {
+		if (ppe_drv_v4_addr_equal(cn->pcr.match_src_ip, tuple->flow_ip) &&
+			ppe_drv_v4_addr_equal(cn->pcr.match_dest_ip, tuple->return_ip) &&
+			(cn->pcr.match_src_ident == tuple->flow_ident) &&
+			(cn->pcr.match_dest_ident == tuple->return_ident)) {
 			return cn;
 		}
 	}
