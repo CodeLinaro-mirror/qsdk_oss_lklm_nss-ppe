@@ -233,6 +233,13 @@ void ppe_drv_fill_fse_v4_tuple_info(struct ppe_drv_v4_conn_flow *conn, struct pp
 	pp = ppe_drv_v4_conn_flow_rx_port_get(conn);
 	tx_port = ppe_drv_v4_conn_flow_tx_port_get(conn);
 
+	/*
+	 * Select FULL packet mode for flows with tunnel endpoint
+	 */
+	if (ppe_drv_port_tun_endpoint(pp) || ppe_drv_port_tun_endpoint(tx_port)) {
+		fse_info->flags |= PPE_DRV_FSE_FULL_PACKET;
+	}
+
 	if (tx_port->type == PPE_DRV_PORT_PHYSICAL) {
 		fse_info->macid = tx_port->port;
 	} else {
