@@ -38,11 +38,6 @@
 					/* Flow is a VP flow */
 #define PPE_DRV_V4_CONN_FLAG_BRIDGE_VLAN_NETDEV 0x00001000
 					/* Flow is via bridge VLAN netdev */
-
-#ifdef PPE_DRV_SRC_INTERFACE_CHECK
-#define PPE_DRV_V4_CONN_FLOW_FLAG_SRC_INTERFACE_CHECK 0x00001000
-					/* source interface check */
-#endif
 #define PPE_DRV_V4_CONN_FLAG_FLOW_IGMAC_VALID 0x00002000
 					/* Flow has ingress mac configured */
 #define PPE_DRV_V4_CONN_FLAG_FLOW_OFFLOAD_DISABLED 0x00004000
@@ -105,6 +100,11 @@
 #ifdef PPE_DRV_DDRQ_ENABLE
 #define PPE_DRV_V4_CONN_FLAG_FLOW_DDRQ_VLAN_IF	0x4000000000ULL
 						/* Flow had Rx/Tx VLAN interface for DDRQ checks */
+#endif
+
+#ifdef PPE_DRV_SRC_INTERFACE_CHECK
+#define PPE_DRV_V4_CONN_FLOW_FLAG_SRC_INTERFACE_CHECK 0x8000000000ULL
+					/* source interface check */
 #endif
 
 /*
