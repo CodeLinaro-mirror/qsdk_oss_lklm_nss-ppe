@@ -4,6 +4,8 @@
  */
 
 #include <linux/list.h>
+#include <linux/in.h>
+#include <linux/seq_file.h>
 #include <ppe_tun_rps.h>
 #include "ppe_tun_rps_stats.h"
 
@@ -61,6 +63,26 @@ struct ppe_tun_rps_rule_entry {
 #define ppe_tun_rps_trace(s, ...) pr_info("%s[%d]:" s, __FUNCTION__, __LINE__, ##__VA_ARGS__)
 #endif
 #endif
+
+/*
+ * ppe_tun_rps_ipv6_print()
+ *	Print four host-order IPv6 words to debugfs, or the info log when m is NULL.
+ */
+static inline void ppe_tun_rps_ipv6_print(struct seq_file *m, const char *label, const uint32_t ip[4])
+{
+	__be32 addr[4];
+
+	addr[0] = htonl(ip[0]);
+	addr[1] = htonl(ip[1]);
+	addr[2] = htonl(ip[2]);
+	addr[3] = htonl(ip[3]);
+
+	if (m) {
+		seq_printf(m, "%s%pI6\n", label, addr);
+	} else {
+		ppe_tun_rps_info("%s%pI6\n", label, addr);
+	}
+}
 
 /*
  * ppe_tun_rps
