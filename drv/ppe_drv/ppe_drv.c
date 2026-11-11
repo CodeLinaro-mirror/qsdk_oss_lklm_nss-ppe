@@ -120,8 +120,8 @@ MODULE_PARM_DESC(sixth_tuple_mode, "Sixth tuple mode");
 /*
  * Module parameter to control flow control configuration on the loopback port
  */
-static int lpbk_flowctrl_en = 1;
-MODULE_PARM_DESC(lpbk_flowctrl_en, "Enable flow control on the loopback port, 0 or 1, writable at runtime (default: 1)");
+static int lpbk_flowctrl_en = 0;
+MODULE_PARM_DESC(lpbk_flowctrl_en, "Enable flow control on the loopback port, 0 or 1, writable at runtime (default: 0)");
 #endif
 
 uint32_t if_bm_to_offload;
