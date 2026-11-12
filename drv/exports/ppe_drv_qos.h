@@ -265,6 +265,7 @@ struct ppe_drv_qos_shaper_cfg {
 struct ppe_drv_qos_flow_shaper_state {
 	struct ppe_drv_qos_shaper_cfg cfg;	/**< Shaper configuration. */
 	bool valid;				/**< True when a shaper is configured. */
+	bool unlimited;				/**< True when the HW shaper is set to unlimited and needs a restore. */
 };
 
 /**
@@ -274,6 +275,7 @@ struct ppe_drv_qos_flow_shaper_state {
 struct ppe_drv_qos_queue_shaper_state {
 	struct ppe_drv_qos_shaper_cfg cfg;	/**< Shaper configuration. */
 	bool valid;				/**< True when a shaper is configured. */
+	bool unlimited;				/**< True when the HW shaper is set to unlimited and needs a restore. */
 };
 
 /**
@@ -287,6 +289,7 @@ struct ppe_drv_qos_port_state {
 	struct ppe_drv_qos_port port;			/**< Resource base/max info. */
 	struct ppe_drv_qos_shaper_cfg port_shaper;	/**< Port-level shaper shadow. */
 	bool port_shaper_valid;			/**< Port shaper shadow valid flag. */
+	bool port_shaper_unlimited;		/**< True when the HW port shaper is set to unlimited and needs a restore. */
 	struct ppe_drv_qos_flow_shaper_state *flows;	/**< Flow shaper shadow array. */
 	struct ppe_drv_qos_queue_shaper_state *ucast_queues;
 						/**< Unicast queue shaper shadow array. */
