@@ -2221,6 +2221,11 @@ static bool ppe_drv_v4_flow_del(struct ppe_drv_v4_conn_flow *pcf)
 	struct ppe_drv_port *tx_port = NULL;
 	struct ppe_drv_port *rx_port = NULL;
 
+	if (!flow) {
+		ppe_drv_warn("%px: pf is NULL\n", pcf);
+		return false;
+	}
+
 	ppe_drv_trace("%p, flow deletion request for flow-idx: %d host-idx: %u", pcf, flow->index, flow->host->index);
 
 #ifdef PPE_TUNNEL_ENABLE
@@ -4431,10 +4436,12 @@ ppe_drv_ret_t ppe_drv_v4_create(struct ppe_drv_v4_rule_create *create)
 fail:
 	if (pcf && pcf->pf) {
 		ppe_drv_v4_flow_del(pcf);
+		pcf->pf = NULL;
 	}
 
 	if (pcr && pcr->pf) {
 		ppe_drv_v4_flow_del(pcr);
+		pcr->pf = NULL;
 	}
 
 	/*

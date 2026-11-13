@@ -2758,6 +2758,11 @@ static bool ppe_drv_v6_flow_del(struct ppe_drv_v6_conn_flow *pcf)
 	struct ppe_drv_port *tx_port = NULL;
 	struct ppe_drv_port *rx_port = NULL;
 
+	if (!flow) {
+		ppe_drv_warn("%px: pf is NULL\n", pcf);
+		return false;
+	}
+
 	ppe_drv_trace("%p, flow deletion request for flow-idx: %d host-idx: %u", pcf, flow->index, flow->host->index);
 
 	/*
@@ -4918,6 +4923,7 @@ ppe_drv_ret_t ppe_drv_v6_rfs_create(struct ppe_drv_v6_rule_create *create)
 	pcf->conn = cn;
 
 	ppe_drv_v6_flow_hash_add(p->hash_conn_v6, pcf);
+	cn->pcr.pf = NULL;
 
 	spin_unlock_bh(&p->lock);
 
@@ -5512,7 +5518,6 @@ static ppe_drv_ret_t ppe_drv_v6_create_hairpin(struct ppe_drv_v6_conn *cn, struc
 fail:
 	if (pcf && pcf->pf) {
 		ppe_drv_v6_flow_del(pcf);
-
 		if (npt6 && npt6->iid_flow) {
 			ppe_drv_v6_hairpin_iid_del(pcf, npt6->iid_flow);
 		}
@@ -5524,11 +5529,12 @@ fail:
 		if (pcf->npt6_hp) {
 			ppe_drv_nptv6_hairpin_destroy(pcf);
 		}
+
+		pcf->pf = NULL;
 	}
 
 	if (pcf_hp && pcf_hp->pf) {
 		ppe_drv_v6_flow_del(pcf_hp);
-
 		if (npt6) {
 			if (npt6->iid_hp_flow) {
 				ppe_drv_v6_hairpin_iid_del(pcf_hp, npt6->iid_hp_flow);
@@ -5542,11 +5548,12 @@ fail:
 		if (pcf_hp->npt6_hp) {
 			ppe_drv_nptv6_hairpin_destroy(pcf_hp);
 		}
+
+		pcf_hp->pf = NULL;
 	}
 
 	if (pcr && pcr->pf) {
 		ppe_drv_v6_flow_del(pcr);
-
 		if (npt6 && npt6->iid_return) {
 			ppe_drv_v6_hairpin_iid_del(pcr, npt6->iid_return);
 		}
@@ -5554,11 +5561,12 @@ fail:
 		if (pcr->npt6_hp) {
 			ppe_drv_nptv6_hairpin_destroy(pcr);
 		}
+
+		pcr->pf = NULL;
 	}
 
 	if (pcr_hp && pcr_hp->pf) {
 		ppe_drv_v6_flow_del(pcr_hp);
-
 		if (npt6 && npt6->iid_hp_return) {
 			ppe_drv_v6_hairpin_iid_del(pcr_hp, npt6->iid_hp_return);
 		}
@@ -5566,6 +5574,8 @@ fail:
 		if (pcr_hp->npt6_hp) {
 			ppe_drv_nptv6_hairpin_destroy(pcr_hp);
 		}
+
+		pcr_hp->pf = NULL;
 	}
 
 	/*
@@ -5903,6 +5913,7 @@ fail:
 			ppe_drv_v6_iid_del(pcf, npt6->iid_flow);
 #endif
 		ppe_drv_v6_flow_del(pcf);
+		pcf->pf = NULL;
 	}
 
 	if (pcr && pcr->pf) {
@@ -5911,6 +5922,7 @@ fail:
 			ppe_drv_v6_iid_del(pcr, npt6->iid_return);
 #endif
 		ppe_drv_v6_flow_del(pcr);
+		pcr->pf = NULL;
 	}
 
 	/*

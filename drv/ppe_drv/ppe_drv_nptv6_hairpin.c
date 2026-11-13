@@ -322,6 +322,11 @@ struct ppe_drv_nptv6_iid *ppe_drv_nptv6_hairpin_add_iid_entry(struct ppe_drv_v6_
 	uint16_t flow_index;
 	sw_error_t ret;
 
+	if (!pcf->pf) {
+		ppe_drv_warn("%px: pf is NULL\n", pcf);
+		return NULL;
+	}
+
 	if (dnat_flow) {
 		flow_index = pcf->pf->index;
 		/*
@@ -410,6 +415,11 @@ bool ppe_drv_nptv6_hairpin_del_iid_entry(struct ppe_drv_v6_conn_flow *pcf, struc
 
 	if (!pcf) {
 		ppe_drv_warn("%px: Invalid pointer to the flow\n", p);
+		return false;
+	}
+
+	if (!pcf->pf) {
+		ppe_drv_warn("%px: pf is NULL\n", pcf);
 		return false;
 	}
 
