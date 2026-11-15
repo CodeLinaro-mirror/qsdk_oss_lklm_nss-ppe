@@ -1677,6 +1677,14 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_unlimited(uint32_t port_id)
 	uint32_t ucast_set = 0;
 	uint32_t mcast_set = 0;
 
+	/*
+	 * Do not touch the shapers of the PON port, they are left as
+	 * configured while the queues are disabled.
+	 */
+	if (ppe_drv_qos_port_is_pon(port_id)) {
+		return PPE_DRV_RET_SUCCESS;
+	}
+
 	spin_lock_bh(&ppe_drv_qos_port_state_lock);
 	state = ppe_drv_qos_port_state_find(port_id);
 	if (!state) {
@@ -1687,11 +1695,16 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_unlimited(uint32_t port_id)
 
 	spin_lock_bh(&p->lock);
 
+	/*
+	 * Each shaper that is set to unlimited is marked, so that the restore
+	 * puts back exactly what was overridden and nothing else.
+	 */
 	fail_stage = "port_shaper_disable";
 	if (fal_port_shaper_set(PPE_DRV_SWITCH_ID, port_id, &cfg) != SW_OK) {
 		ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 		goto fail;
 	}
+	state->port_shaper_unlimited = true;
 
 	for (i = 0; i < state->port.max[PPE_DRV_QOS_RES_TYPE_L0_SP]; i++) {
 		id = state->port.base[PPE_DRV_QOS_RES_TYPE_L0_SP] + i;
@@ -1700,6 +1713,7 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_unlimited(uint32_t port_id)
 			ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 			goto fail;
 		}
+		state->flows[i].unlimited = true;
 		flow_set++;
 	}
 
@@ -1710,6 +1724,7 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_unlimited(uint32_t port_id)
 			ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 			goto fail;
 		}
+		state->ucast_queues[i].unlimited = true;
 		ucast_set++;
 	}
 
@@ -1720,6 +1735,7 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_unlimited(uint32_t port_id)
 			ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 			goto fail;
 		}
+		state->mcast_queues[i].unlimited = true;
 		mcast_set++;
 	}
 
@@ -1759,6 +1775,14 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_restore(uint32_t port_id)
 	uint32_t mcast_restore = 0;
 	bool port_restore = false;
 
+	/*
+	 * Shapers of the PON port are not set to unlimited, so there is
+	 * nothing to restore.
+	 */
+	if (ppe_drv_qos_port_is_pon(port_id)) {
+		return PPE_DRV_RET_SUCCESS;
+	}
+
 	spin_lock_bh(&ppe_drv_qos_port_state_lock);
 	state = ppe_drv_qos_port_state_find(port_id);
 	if (!state) {
@@ -1769,7 +1793,14 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_restore(uint32_t port_id)
 
 	spin_lock_bh(&p->lock);
 
-	if (state->port_shaper_valid) {
+	/*
+	 * Only the shapers that were set to unlimited are restored. A shaper
+	 * that was never configured holds an all-zero saved configuration,
+	 * so it is restored to the disabled state. The unlimited mark is
+	 * cleared once the shaper is restored, so that a failed restore can
+	 * be retried.
+	 */
+	if (state->port_shaper_unlimited) {
 		ppe_drv_qos_shaper_cfg_to_fal(&state->port_shaper, &cfg);
 		fail_stage = "port_shaper_restore";
 		id = port_id;
@@ -1778,11 +1809,12 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_restore(uint32_t port_id)
 			ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 			goto fail;
 		}
+		state->port_shaper_unlimited = false;
 		port_restore = true;
 	}
 
 	for (i = 0; i < state->port.max[PPE_DRV_QOS_RES_TYPE_L0_SP]; i++) {
-		if (!state->flows[i].valid) {
+		if (!state->flows[i].unlimited) {
 			continue;
 		}
 
@@ -1794,11 +1826,12 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_restore(uint32_t port_id)
 			ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 			goto fail;
 		}
+		state->flows[i].unlimited = false;
 		flow_restore++;
 	}
 
 	for (i = 0; i < state->port.max[PPE_DRV_QOS_RES_TYPE_UCAST_QUEUE]; i++) {
-		if (!state->ucast_queues[i].valid) {
+		if (!state->ucast_queues[i].unlimited) {
 			continue;
 		}
 
@@ -1810,11 +1843,12 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_restore(uint32_t port_id)
 			ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 			goto fail;
 		}
+		state->ucast_queues[i].unlimited = false;
 		ucast_restore++;
 	}
 
 	for (i = 0; i < state->port.max[PPE_DRV_QOS_RES_TYPE_MCAST_QUEUE]; i++) {
-		if (!state->mcast_queues[i].valid) {
+		if (!state->mcast_queues[i].unlimited) {
 			continue;
 		}
 
@@ -1826,6 +1860,7 @@ ppe_drv_ret_t ppe_drv_qos_port_shapers_restore(uint32_t port_id)
 			ret = PPE_DRV_RET_QOS_SHAPER_CFG_FAIL;
 			goto fail;
 		}
+		state->mcast_queues[i].unlimited = false;
 		mcast_restore++;
 	}
 
