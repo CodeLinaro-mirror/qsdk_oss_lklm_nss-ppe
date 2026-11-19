@@ -3375,10 +3375,11 @@ static inline uint32_t ppe_drv_v4_conn_flow_hash(struct ppe_drv_v4_conn_flow *pc
 
 /*
  * ppe_drv_v4_flow_hash_tuple_find()
- *	find a flow entry in the hashtable by 5tuple and flow_rule_id number.
- * The flow_rule_id number of connection from ecm is unique,
- * the flow_rule_id number comes from netfn or clients, the flow_rule_id number is
- * always zero
+ *	Find a flow entry in the hashtable.
+ *	- When sixth tuple mode is DISABLED: match by 5-tuple only (strict uniqueness)
+ *	- When sixth tuple mode is ENABLED: match by 5-tuple + flow_rule_id
+ * The flow_rule_id from ECM is unique per connection.
+ * The flow_rule_id from netfilter or other clients is always zero.
  */
 struct ppe_drv_flow *ppe_drv_v4_flow_hash_tuple_find(struct ppe_drv_v4_5tuple *tuple,
 		struct hlist_head *head_tbl, bool ignore_rule_id)
@@ -3387,14 +3388,18 @@ struct ppe_drv_flow *ppe_drv_v4_flow_hash_tuple_find(struct ppe_drv_v4_5tuple *t
 	uint32_t hash_index = ppe_drv_v4_5tuple_hash(tuple);
 	hlist_for_each_entry(pcf, &head_tbl[hash_index], hnode) {
 
-		ppe_drv_trace("%p:flow_rule_id:%u", pcf, pcf->conn->flow_rule_id);
-
 		/*
 		 * Go next if flow_rule_id is not matched when flow_rule_id match
-		 * is required.
+		 * is required AND sixth tuple mode is enabled.
+		 * When sixth tuple is disabled, we enforce strict 5-tuple uniqueness
+		 * by ignoring flow_rule_id during lookup.
 		 */
-		if ((!ignore_rule_id) && pcf->conn && pcf->conn->flow_rule_id != tuple->flow_rule_id) {
-			continue;
+		if (ppe_drv_get_sixth_tuple_mode() != PPE_DRV_SIXTH_TUPLE_MODE_DISABLE) {
+			ppe_drv_trace("%p:flow_rule_id:%u", pcf, pcf->conn->flow_rule_id);
+
+			if ((!ignore_rule_id) && pcf->conn && pcf->conn->flow_rule_id != tuple->flow_rule_id) {
+				continue;
+			}
 		}
 
 		if (pcf->pf) {
@@ -3405,8 +3410,8 @@ struct ppe_drv_flow *ppe_drv_v4_flow_hash_tuple_find(struct ppe_drv_v4_5tuple *t
 		}
 
 		/*
-		 * return the cn when flow_rule_id and 5tuple matched with flow
-		 * direction.
+		 * Return the flow when 5-tuple matches (and flow_rule_id matches if
+		 * sixth tuple mode is enabled).
 		 */
 		if (pcf->pf && pcf->match_src_ip == tuple->flow_ip
 				&& pcf->match_dest_ip == tuple->return_ip
@@ -3423,8 +3428,10 @@ struct ppe_drv_flow *ppe_drv_v4_flow_hash_tuple_find(struct ppe_drv_v4_5tuple *t
 
 /*
  * ppe_drv_v4_flow_hash_tuple_find_by_dev()
- *	find a flow entry in the hashtable by 5tuple and device.
- *	the device is receiving device in driver.
+ *	Find a flow entry in the hashtable by 5-tuple and device.
+ *	- When sixth tuple mode is DISABLED: match by 5-tuple only
+ *	- When sixth tuple mode is ENABLED: match by 5-tuple and device
+ *	The device is the receiving device in driver.
  */
 struct ppe_drv_flow *ppe_drv_v4_flow_hash_tuple_find_by_dev(struct ppe_drv_v4_5tuple *tuple,
 		struct hlist_head *head_tbl, struct net_device *dev)
@@ -3434,15 +3441,22 @@ struct ppe_drv_flow *ppe_drv_v4_flow_hash_tuple_find_by_dev(struct ppe_drv_v4_5t
 	hlist_for_each_entry(pcf, &head_tbl[hash_index], hnode) {
 
 		/*
-		 * return the flow when incoming device and 5tuple matched with flow
-		 * direction.
+		 * Return the flow when 5-tuple matches (and device matches if
+		 * sixth tuple mode is enabled).
 		 */
 		if (pcf->pf && pcf->match_src_ip == tuple->flow_ip
 				&& pcf->match_dest_ip == tuple->return_ip
 				&& pcf->match_src_ident == tuple->flow_ident
 				&& pcf->match_dest_ident == tuple->return_ident
-				&& pcf->match_protocol == tuple->protocol
-				&& pcf->rx_port && pcf->rx_port->dev == dev) {
+				&& pcf->match_protocol == tuple->protocol) {
+			/*
+			 * When sixth tuple mode is enabled, also match the device.
+			 */
+			if (ppe_drv_get_sixth_tuple_mode() != PPE_DRV_SIXTH_TUPLE_MODE_DISABLE) {
+				if (!(pcf->rx_port && pcf->rx_port->dev == dev)) {
+					continue;
+				}
+			}
 			return pcf->pf;
 		}
 	}
