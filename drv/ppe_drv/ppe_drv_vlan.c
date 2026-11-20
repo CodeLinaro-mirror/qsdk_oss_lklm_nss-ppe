@@ -214,13 +214,14 @@ void ppe_drv_vlan_ingress_rule_action_set_vp(fal_vlan_trans_adv_rule_t *xlt_rule
 					fal_vlan_trans_adv_action_t *xlt_action, struct ppe_drv_vlan_xlate_info *info)
 {
 	/*
-         * Field for ingress match.
-	 * Accept tagged/untagged/priority tagged svlan and cvlan.
-         */
-	xlt_rule->s_tagged = (FAL_PORT_VLAN_XLT_MATCH_UNTAGGED | FAL_PORT_VLAN_XLT_MATCH_TAGGED
-			| FAL_PORT_VLAN_XLT_MATCH_PRIO_TAG);
-	xlt_rule->c_tagged = (FAL_PORT_VLAN_XLT_MATCH_UNTAGGED | FAL_PORT_VLAN_XLT_MATCH_TAGGED
-			| FAL_PORT_VLAN_XLT_MATCH_PRIO_TAG);
+	 * Field for ingress match.
+	 * Unkeyed svid/cvid: accept untagged frames only, so that a cvid-only rule
+	 * cannot match double-tagged (S+C) frames.
+	 * Keyed svid/cvid: VID 0 matches priority-tagged frames, any other VID
+	 * matches tagged frames.
+	 */
+	xlt_rule->s_tagged = (info->svid == 0xFFFF) ? 0x1 : ((info->svid == 0) ? 0x2 : 0x4);
+	xlt_rule->c_tagged = (info->cvid == 0xFFFF) ? 0x1 : ((info->cvid == 0) ? 0x2 : 0x4);
 	xlt_rule->c_vid = (info->cvid == 0xFFFF) ? 0 : info->cvid;
 	xlt_rule->c_vid_enable = (info->cvid == 0xFFFF) ? A_FALSE : A_TRUE;
 	xlt_rule->s_vid = (info->svid == 0xFFFF) ? 0 : info->svid;
