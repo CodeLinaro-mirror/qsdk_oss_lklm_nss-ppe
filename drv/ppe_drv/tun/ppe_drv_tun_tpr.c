@@ -32,11 +32,6 @@ static struct ppe_drv_tun_l3_if *ppe_drv_tun_tpr_pppoe_l3_if_configure(int16_t x
 		return NULL;
 	}
 
-	if (pp->mac_valid) {
-		memcpy(port_tnl_cfg.mac_addr.uc, &pp->mac_addr[0], ETH_ALEN);
-	}
-
-
 	pppoe = ppe_drv_pppoe_find_session(session_id, smac);
 	if (!pppoe) {
 		ppe_drv_warn("Could not find pppoe session %x mac %pM", session_id, smac);
@@ -69,6 +64,10 @@ configure_port:
 			ppe_drv_tun_l3_if_deref(tl_l3_if);
 		}
 		return NULL;
+	}
+
+	if (pp->mac_valid) {
+		memcpy(port_tnl_cfg.mac_addr.uc, &pp->mac_addr[0], ETH_ALEN);
 	}
 
 	port_tnl_cfg.pppoe_en = A_TRUE;
