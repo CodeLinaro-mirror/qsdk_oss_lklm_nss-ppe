@@ -67,7 +67,6 @@ configure_port:
 		ppe_drv_warn("Unable to get xmit port config for port %d", xmit_port);
 		if (tl_l3_if) {
 			ppe_drv_tun_l3_if_deref(tl_l3_if);
-			ppe_drv_pppoe_deref(pppoe);
 		}
 		return NULL;
 	}
@@ -78,7 +77,6 @@ configure_port:
 		ppe_drv_warn("Unable to set xmit port config for port %d", xmit_port);
 		if (tl_l3_if) {
 			ppe_drv_tun_l3_if_deref(tl_l3_if);
-			ppe_drv_pppoe_deref(pppoe);
 		}
 		return NULL;
 	}
