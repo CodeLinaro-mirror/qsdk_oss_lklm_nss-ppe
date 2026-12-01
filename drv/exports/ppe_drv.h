@@ -30,6 +30,7 @@
 #define PPE_DRV_FSE_IPV4 0x00000001	/**< Indicate if flow is IPv4 to FSE. */
 #define PPE_DRV_FSE_IPV6 0x00000002	/**< Indicate if flow is IPv6 to FSE. */
 #define PPE_DRV_FSE_DS 0x00000004	/**< Indicate if flow is Direct switch. */
+#define PPE_DRV_FSE_FULL_PACKET 0x00000008	/**< Force full packet read for this FSE entry. */
 
 /*
  * PPE INT PRI Min/Max values
