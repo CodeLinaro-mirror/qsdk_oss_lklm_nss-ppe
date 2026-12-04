@@ -360,6 +360,7 @@ struct ppe_tun_custom_tun {
 };
 
 int16_t ppe_tun_hybrid_ol_ctx_get(struct net_device *dev);
+bool ppe_tun_cfg_pending(struct net_device *dev);
 ppe_tun_ret_t ppe_tun_destroy_custom_tunnel(struct net_device *dev);
 ppe_tun_ret_t ppe_tun_create_custom_tunnel(struct net_device *dev, struct ppe_tun_custom_tun *ctun);
 
