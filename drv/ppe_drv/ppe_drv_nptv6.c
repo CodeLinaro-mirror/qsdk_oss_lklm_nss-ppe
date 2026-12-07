@@ -198,6 +198,11 @@ struct ppe_drv_nptv6_iid *ppe_drv_nptv6_add_iid_entry(struct ppe_drv_v6_conn_flo
 	uint16_t flow_index;
 	sw_error_t ret;
 
+	if (!pcf->pf || !pcr->pf) {
+		ppe_drv_warn("%px: pf is NULL (pcf->pf=%px, pcr->pf=%px)\n", pcf, pcf->pf, pcr->pf);
+		return NULL;
+	}
+
 	if (npt6->nptv6_flags & NF_CT_NPTV6_EXT_SNPT) {
 		if (is_flow) {
 			flow_index = pcf->pf->index;
@@ -362,6 +367,11 @@ bool ppe_drv_nptv6_del_iid_entry(struct ppe_drv_v6_conn_flow *flow, struct ppe_d
 	in_l3_if = ppe_drv_v6_conn_flow_in_l3_if_get(flow);
 	if (!in_l3_if) {
 		ppe_drv_warn("%px: Invalid L3 Interface pointer for the flow\n", flow);
+		return false;
+	}
+
+	if (!flow->pf) {
+		ppe_drv_warn("%px: pf is NULL\n", flow);
 		return false;
 	}
 
