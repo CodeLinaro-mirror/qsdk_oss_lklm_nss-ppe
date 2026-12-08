@@ -4010,6 +4010,8 @@ struct ppe_drv_flow *ppe_drv_v6_flow_hash_tuple_find(struct ppe_drv_v6_5tuple *t
 	struct ppe_drv_v6_conn_flow *pcf;
 	uint32_t hash_index = ppe_drv_v6_5tuple_hash_index(tuple);
 	hlist_for_each_entry(pcf, &head_tbl[hash_index], hnode) {
+
+#ifdef NSS_PPE_SIXTH_TUPLE
 		/*
 		 * Go next if flow_rule_id is not matched when sixth tuple mode is enabled.
 		 * When sixth tuple is disabled, we enforce strict 5-tuple uniqueness
@@ -4020,6 +4022,7 @@ struct ppe_drv_flow *ppe_drv_v6_flow_hash_tuple_find(struct ppe_drv_v6_5tuple *t
 				continue;
 			}
 		}
+#endif
 
 		/*
 		 * Return the flow when 5-tuple matches (and flow_rule_id matches if
@@ -4060,6 +4063,7 @@ struct ppe_drv_flow *ppe_drv_v6_flow_hash_tuple_find_by_dev(struct ppe_drv_v6_5t
 				&& pcf->match_src_ident == tuple->flow_ident
 				&& pcf->match_dest_ident == tuple->return_ident
 				&& pcf->match_protocol == tuple->protocol) {
+#ifdef NSS_PPE_SIXTH_TUPLE
 			/*
 			 * When sixth tuple mode is enabled, also match the device.
 			 */
@@ -4068,6 +4072,7 @@ struct ppe_drv_flow *ppe_drv_v6_flow_hash_tuple_find_by_dev(struct ppe_drv_v6_5t
 					continue;
 				}
 			}
+#endif
 			return pcf->pf;
 		}
 	}
