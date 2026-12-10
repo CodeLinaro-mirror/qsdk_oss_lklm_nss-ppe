@@ -43,6 +43,7 @@ ccflags-y += -DNSS_PPE_EXT_VLAN_FEATURE_SUPPORT
 ccflags-y += -DPPE_DRV_MCAST_ENQ_CTRL
 ccflags-y += -DNSS_PPE_DSA_QINQ_SUPPORT
 ccflags-y += -DNSS_PPE_DSA_QUEUE_SUPPORT
+ccflags-y += -DNSS_PPE_FEATURE_SAWF_ENABLE
 endif
 
 ifeq ($(SoC),$(filter $(SoC),ipq96xx ipq52xx ipq54xx))
@@ -89,6 +90,7 @@ ifeq ($(SoC),$(filter $(SoC),ipq96xx ipq52xx))
 qca-nss-ppe-objs += ppe_drv_dscp.o
 qca-nss-ppe-objs += ppe_drv_pm.o
 qca-nss-ppe-objs += ppe_drv_port_mgmt.o
+qca-nss-ppe-objs += ppe_drv_stc.o
 endif
 ifdef PPE_TUN_ENABLE
 ccflags-y += -DPPE_TUNNEL_ENABLE

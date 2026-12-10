@@ -18,6 +18,10 @@ ifeq ($(SoC),$(filter $(SoC),ipq96xx ipq52xx))
 ccflags-y += -DNSS_PPE_DRV_HW_GRO
 endif
 
+ifeq ($(SoC),$(filter $(SoC),ipq96xx ipq52xx))
+ccflags-y += -DNSS_PPE_FEATURE_SAWF_ENABLE
+endif
+
 #comment out below option for sixth tuple in need.
 ifeq ($(SoC),$(filter $(SoC),ipq96xx ipq52xx ipq54xx))
 ccflags-y += -DNSS_PPE_SIXTH_TUPLE

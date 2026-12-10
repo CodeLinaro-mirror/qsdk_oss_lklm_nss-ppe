@@ -682,6 +682,7 @@ typedef enum ppe_drv_ret {
 	PPE_DRV_RET_FAILURE_POLICER_COUNTER_GET_FAIL,	/**< Failure to read policer counters from hardware */
 	PPE_DRV_RET_FAILURE_HW_STATS_ALLOC_FAIL,	/**< Failure to allocate the HW stats baseline */
 	PPE_DRV_RET_FAILURE_TUPLE_DUPLICATE,		/**< Failure due to duplicate tuple */
+	PPE_DRV_RET_FAILURE_STC_CONFIG_FAIL,		/**< Failure to enable STC statistics for the flow. */
 	PPE_DRV_RET_MAX,				/**< Max limit. */
 } ppe_drv_ret_t;
 

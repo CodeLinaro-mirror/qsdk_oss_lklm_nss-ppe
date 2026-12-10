@@ -61,6 +61,8 @@
 #define PPE_DRV_V6_RULE_FLAG_IPSEC_DECAP_FLOW 		0x00020000	/**< Rule creation for is IPsec Decap flow */
 #define PPE_DRV_V6_RULE_FLAG_UDP_ST_TX_FLOW		0x00040000	/**< Rule creation for UDP-ST TX flow */
 #define PPE_DRV_V6_RULE_FLAG_UDP_ST_RX_FLOW		0x00080000	/**< Rule creation for UDP-ST RX flow */
+#define PPE_DRV_V6_RULE_FLAG_SAWF_FLOW_CLASSIFIED	0x00100000      /**< Rule creation for SAWF Classified flow */
+#define PPE_DRV_V6_RULE_FLAG_TUNNEL_OUTER_FLOW		0x00200000	/**< Rule creation for tunnel outer flow; FLS is skipped */
 
 /*
  * v6 valid flags

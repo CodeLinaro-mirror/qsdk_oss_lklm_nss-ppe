@@ -40,6 +40,8 @@
 #define PPE_DRV_V4_RULE_FLAG_ESP_PASS_THROUGH_SPI	0x00040000	/**< ESP SPI information is valid. */
 #define PPE_DRV_V4_RULE_FLAG_UDP_ST_TX_FLOW		0x00080000	/**< Rule creation for UDP-ST TX flow */
 #define PPE_DRV_V4_RULE_FLAG_UDP_ST_RX_FLOW		0x00100000	/**< Rule creation for UDP-ST RX flow */
+#define PPE_DRV_V4_RULE_FLAG_SAWF_FLOW_CLASSIFIED	0x00200000	/**< Rule creation for SAWF BG Classified flow */
+#define PPE_DRV_V4_RULE_FLAG_TUNNEL_OUTER_FLOW		0x00400000	/**< Rule creation for tunnel outer flow; FLS is skipped */
 
 /*
  * v4 valid flags

@@ -17,6 +17,7 @@
 #include <linux/debugfs.h>
 #include <linux/version.h>
 #include "ppe_drv.h"
+#include "ppe_drv_stc.h"
 
 typedef uint32_t ip_addr_t[4];
 
@@ -242,6 +243,13 @@ int ppe_flow_dump_v6_get(struct ppe_drv_flow_dump_instance *fdi, struct list_hea
 				goto ppe_drv_flow_dump_write_error;
 			}
 
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+			if ((result = ppe_drv_flow_dump_write(fdi, "sawf_stc_present", "%s",
+								ppe_stc_fls_conn_present(pcf->fls_conn) ? "yes" : "no"))) {
+				goto ppe_drv_flow_dump_write_error;
+			}
+#endif
+
 			if (pcf->qdisc_info.flags != PPE_DRV_HOST_QDISC_INVALID) {
 				if ((result = ppe_drv_flow_dump_write(fdi, "ppe_host_qdisc_flags",
 								"%u", pcf->qdisc_info.flags))) {
@@ -424,6 +432,13 @@ int ppe_flow_dump_v6_get(struct ppe_drv_flow_dump_instance *fdi, struct list_hea
 				if ((result = ppe_drv_flow_dump_write(fdi, "ppe_rx_port", "%u", pcr->rx_port->port))) {
 					goto ppe_drv_flow_dump_write_error;
 				}
+
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+				if ((result = ppe_drv_flow_dump_write(fdi, "sawf_stc_present", "%s",
+									ppe_stc_fls_conn_present(pcr->fls_conn) ? "yes" : "no"))) {
+					goto ppe_drv_flow_dump_write_error;
+				}
+#endif
 
 				if (pcr->qdisc_info.flags != PPE_DRV_HOST_QDISC_INVALID) {
 					if ((result = ppe_drv_flow_dump_write(fdi, "ppe_host_qdisc_flags",
@@ -630,6 +645,13 @@ int ppe_flow_dump_v4_get(struct ppe_drv_flow_dump_instance *fdi, struct list_hea
 				goto ppe_drv_flow_dump_write_error;
 			}
 
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+			if ((result = ppe_drv_flow_dump_write(fdi, "sawf_stc_present", "%s",
+							ppe_stc_fls_conn_present(pcf_v4->fls_conn) ? "yes" : "no"))) {
+				goto ppe_drv_flow_dump_write_error;
+			}
+#endif
+
 			if (pcf_v4->qdisc_info.flags != PPE_DRV_HOST_QDISC_INVALID) {
 				if ((result = ppe_drv_flow_dump_write(fdi, "ppe_host_qdisc_flags",
 								"%u", pcf_v4->qdisc_info.flags))) {
@@ -812,6 +834,13 @@ int ppe_flow_dump_v4_get(struct ppe_drv_flow_dump_instance *fdi, struct list_hea
 				if ((result = ppe_drv_flow_dump_write(fdi, "ppe_rx_port", "%u", pcr_v4->rx_port->port))) {
 					goto ppe_drv_flow_dump_write_error;
 				}
+
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+				if ((result = ppe_drv_flow_dump_write(fdi, "sawf_stc_present", "%s",
+								ppe_stc_fls_conn_present(pcr_v4->fls_conn) ? "yes" : "no"))) {
+					goto ppe_drv_flow_dump_write_error;
+				}
+#endif
 
 				if (pcr_v4->qdisc_info.flags != PPE_DRV_HOST_QDISC_INVALID) {
 					if ((result = ppe_drv_flow_dump_write(fdi, "ppe_host_qdisc_flags",

@@ -532,6 +532,48 @@ static const char *ppe_drv_stats_policer_str[] = {
 	"success_hw_acl_policer_create_cfg",		/* Fail to reset ACL policer config */
 };
 
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+/*
+ * ppe_drv_stats_stc_str
+ *	PPE DRV STC statistics strings
+ */
+static const char *ppe_drv_stats_stc_str[] = {
+	"flow_add_success",
+	"flow_add_fail_no_counter",
+	"flow_del_success",
+	"timer_callback_count",
+	"hw_read_fail",
+	"stats_update_success",
+	"buffer_switch_count",
+	"sampling_miss_count",
+	"active_to_available",
+	"window_en_fail",
+	"window_dis_fail",
+	"fls_conn_null",
+	"no_avail_list",
+	"flow_sampling_id_fail",
+	"return_sampling_id_fail",
+	"buff_status_fail",
+	"buff_clear_fail",
+	"miss_counter_clear_fail",
+	"miss_counter_get_fail",
+	"evict_node_not_found",
+	"v4_add_null_conn",
+	"v4_timer_start_fail",
+	"v6_add_null_conn",
+	"v6_timer_start_fail",
+	"num_flow_evicted",
+	"cb_already_registered",
+	"burst_threshold_set_fail",
+	"burst_short_intvl_set_fail",
+	"burst_long_intvl_set_fail",
+	"sampling_time_set_fail",
+	"sampling_ctrl_set_fail",
+	"config_node_alloc_fail",
+	"config_no_nodes_fail",
+};
+#endif
+
 /*
  * ppe_drv_stats_acl_show()
  *	Read ppe acl statistics
@@ -962,6 +1004,58 @@ static const struct file_operations ppe_drv_ddr_buffer_stats_file_ops = {
 };
 #endif /* PPE_DRV_DDR_BUFFER_SPEED_MISMATCH */
 
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+/*
+ * ppe_drv_stats_stc_show()
+ *	Read PPE STC statistics
+ */
+static int ppe_drv_stats_stc_show(struct seq_file *m, void __attribute__((unused))*ptr)
+{
+	struct ppe_drv *p = ppe_drv_gbl;
+	uint64_t *stats_shadow, *stc_stats;
+	int i;
+
+	stc_stats = kzalloc(sizeof(struct ppe_drv_stats_stc), GFP_KERNEL);
+	if (!stc_stats) {
+		ppe_drv_warn("%p: failed to allocate STC stats buffer\n", p);
+		return -ENOMEM;
+	}
+
+	spin_lock_bh(&p->lock);
+	memcpy(stc_stats, &p->stats.stc_stats, sizeof(struct ppe_drv_stats_stc));
+	spin_unlock_bh(&p->lock);
+
+	seq_puts(m, "\nPPE STC (Smart Traffic Classifier) stats:\n\n");
+	stats_shadow = stc_stats;
+	for (i = 0; i < sizeof(struct ppe_drv_stats_stc) / sizeof(uint64_t); i++) {
+		seq_printf(m, "\t\t [%s]:  %llu\n", ppe_drv_stats_stc_str[i], stats_shadow[i]);
+	}
+
+	kfree(stc_stats);
+	return 0;
+}
+
+/*
+ * ppe_drv_stats_stc_open()
+ *	PPE STC statistics open
+ */
+static int ppe_drv_stats_stc_open(struct inode *inode, struct file *file)
+{
+	return single_open(file, ppe_drv_stats_stc_show, inode->i_private);
+}
+
+/*
+ * ppe_drv_stats_stc_file_ops
+ *	File operations for STC stats
+ */
+static const struct file_operations ppe_drv_stats_stc_file_ops = {
+	.open = ppe_drv_stats_stc_open,
+	.read = seq_read,
+	.llseek = seq_lseek,
+	.release = single_release,
+};
+#endif
+
 #ifdef NSS_PPE_TUNNEL_TPR_ENABLE
 /*
  * ppe_drv_stats_tpr_show()
@@ -1250,6 +1344,14 @@ int ppe_drv_stats_debugfs_init(void)
 	if (!debugfs_create_file("tpr_info", S_IRUGO, p->stats_dentry,
 			NULL, &ppe_drv_stats_tpr_file_ops)) {
 		ppe_drv_warn("%p: Unable to create tpr_info file entry in debugfs\n", p);
+		goto debugfs_dir_failed;
+	}
+#endif
+
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	if (!debugfs_create_file("sawf_stats", S_IRUGO, p->stats_dentry,
+			NULL, &ppe_drv_stats_stc_file_ops)) {
+		ppe_drv_warn("%p: Unable to create sawf_stats file entry in debugfs\n", p);
 		goto debugfs_dir_failed;
 	}
 #endif

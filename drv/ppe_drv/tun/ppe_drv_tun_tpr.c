@@ -32,11 +32,6 @@ static struct ppe_drv_tun_l3_if *ppe_drv_tun_tpr_pppoe_l3_if_configure(int16_t x
 		return NULL;
 	}
 
-	if (pp->mac_valid) {
-		memcpy(port_tnl_cfg.mac_addr.uc, &pp->mac_addr[0], ETH_ALEN);
-	}
-
-
 	pppoe = ppe_drv_pppoe_find_session(session_id, smac);
 	if (!pppoe) {
 		ppe_drv_warn("Could not find pppoe session %x mac %pM", session_id, smac);
@@ -67,9 +62,12 @@ configure_port:
 		ppe_drv_warn("Unable to get xmit port config for port %d", xmit_port);
 		if (tl_l3_if) {
 			ppe_drv_tun_l3_if_deref(tl_l3_if);
-			ppe_drv_pppoe_deref(pppoe);
 		}
 		return NULL;
+	}
+
+	if (pp->mac_valid) {
+		memcpy(port_tnl_cfg.mac_addr.uc, &pp->mac_addr[0], ETH_ALEN);
 	}
 
 	port_tnl_cfg.pppoe_en = A_TRUE;
@@ -78,7 +76,6 @@ configure_port:
 		ppe_drv_warn("Unable to set xmit port config for port %d", xmit_port);
 		if (tl_l3_if) {
 			ppe_drv_tun_l3_if_deref(tl_l3_if);
-			ppe_drv_pppoe_deref(pppoe);
 		}
 		return NULL;
 	}
@@ -171,18 +168,14 @@ configure_port:
  * ppe_drv_tun_rps_l3_if_deconfigure
  *	Dereference and cleanup TL_L3_IF for RPS tunnel
  */
-static bool ppe_drv_tun_rps_l3_if_deconfigure(struct ppe_drv_tun_l3_if *tl_l3_if, struct ppe_drv_pppoe *pppoe)
+static bool ppe_drv_tun_rps_l3_if_deconfigure(struct ppe_drv_tun_l3_if *tl_l3_if)
 {
 	if (!tl_l3_if) {
 		ppe_drv_warn("Invalid NULL tl_l3_if");
 		return false;
 	}
 
-	if (pppoe) {
-		return ppe_drv_pppoe_l3_if_deref(pppoe);
-	} else {
-		return ppe_drv_tun_l3_if_deref(tl_l3_if);
-	}
+	return ppe_drv_tun_l3_if_deref(tl_l3_if);
 }
 
 /*
@@ -800,7 +793,6 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_destroy(struct ppe_drv_tun_rps_rule_destroy *
 	struct ppe_drv_tun_tpr *tun_tpr = NULL;
 	struct ppe_drv *p = ppe_drv_gbl;
 	struct ppe_drv_tun_tpr_prsr_udf tpr_udf = {0};
-	struct ppe_drv_pppoe *pppoe = NULL;
 	struct ppe_drv_tun_l3_if *tun_l3_if = NULL;
 	uint8_t i;
 
@@ -875,13 +867,6 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_destroy(struct ppe_drv_tun_rps_rule_destroy *
 	 * deref tun_l3_if
 	 */
 	if (pgm->ctx.data.rps.tun_l3_if) {
-		if (pgm->ctx.data.rps.pppoe_en) {
-			pppoe = ppe_drv_pppoe_find_session(pgm->ctx.data.rps.pppoe_session_id, pgm->ctx.data.rps.pppoe_server_mac);
-			if (!pppoe) {
-				ppe_drv_warn("Could not find PPPoE session %x mac %pM", pgm->ctx.data.rps.pppoe_session_id, pgm->ctx.data.rps.pppoe_server_mac );
-			}
-		}
-
 		tun_l3_if = pgm->ctx.data.rps.tun_l3_if;
 		pgm->ctx.data.rps.tun_l3_if = NULL;
 	}
@@ -906,16 +891,16 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_destroy(struct ppe_drv_tun_rps_rule_destroy *
 		return  PPE_DRV_RET_TUN_RPS_DESTROY_RULE_FAIL;
 	}
 
-	spin_unlock_bh(&p->lock);
-
 	/*
-	 * Deconfigure TL_L3_IF outside the lock to avoid deadlock
+	 * Deconfigure TL_L3_IF
 	 */
 	if (tun_l3_if) {
-		if (!ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, pppoe)) {
+		if (!ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if)) {
 			ppe_drv_warn("TL_L3_IF deref failed\n");
 		}
 	}
+
+	spin_unlock_bh(&p->lock);
 
 	return PPE_DRV_RET_SUCCESS;
 }
@@ -1022,8 +1007,8 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_create(struct ppe_drv_tun_rps_rule_create *ru
 	tpr = ppe_drv_tun_tpr_entry_alloc(p);
 	if (!tpr) {
 		ppe_drv_warn("%p: failed to allocate TPR entry", rule_create);
+		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if);
 		spin_unlock_bh(&p->lock);
-		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, NULL);
 		return PPE_DRV_RET_TUN_RPS_CREATE_RULE_FAIL;
 	}
 
@@ -1034,8 +1019,8 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_create(struct ppe_drv_tun_rps_rule_create *ru
 	if (!pgm) {
 		ppe_drv_warn("%p: failed to allocate program parser for RPS rule creation", rule_create);
 		ppe_drv_tun_tpr_entry_deref(tpr);
+		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if);
 		spin_unlock_bh(&p->lock);
-		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, NULL);
 		return PPE_DRV_RET_TUN_RPS_CREATE_RULE_FAIL;
 	}
 
@@ -1072,8 +1057,8 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_create(struct ppe_drv_tun_rps_rule_create *ru
 		ppe_drv_warn("%p: Failed to configure TPR entry for RPS rule creation", rule_create);
 		ppe_drv_tun_tpr_entry_deref(tpr);
 		ppe_drv_tun_prgm_prsr_deref(pgm);
+		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if);
 		spin_unlock_bh(&p->lock);
-		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, NULL);
 		return PPE_DRV_RET_TUN_RPS_CREATE_RULE_FAIL;
 	}
 
@@ -1125,8 +1110,8 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_create(struct ppe_drv_tun_rps_rule_create *ru
 		ppe_drv_warn("%p: Invalid offset type: %u", rule_create, rule_create->offset_type);
 		ppe_drv_tun_tpr_entry_deref(tpr);
 		ppe_drv_tun_prgm_prsr_deref(pgm);
+		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if);
 		spin_unlock_bh(&p->lock);
-		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, NULL);
 		return PPE_DRV_RET_TUN_RPS_CREATE_RULE_FAIL;
 	}
 
@@ -1164,8 +1149,8 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_create(struct ppe_drv_tun_rps_rule_create *ru
 		ppe_drv_warn("%p: Invalid inner header type %d for tunnel RPS rule create", rule_create, rule_create->inner_type);
 		ppe_drv_tun_tpr_entry_deref(tpr);
 		ppe_drv_tun_prgm_prsr_deref(pgm);
+		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if);
 		spin_unlock_bh(&p->lock);
-		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, NULL);
 		return PPE_DRV_RET_TUN_RPS_CREATE_RULE_FAIL;
 	}
 
@@ -1267,8 +1252,8 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_create(struct ppe_drv_tun_rps_rule_create *ru
 		ppe_drv_warn("%p: Failed to configure program parser for RPS rule creation", rule_create);
 		ppe_drv_tun_tpr_entry_deref(tpr);
 		ppe_drv_tun_prgm_prsr_deref(pgm);
+		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if);
 		spin_unlock_bh(&p->lock);
-		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, NULL);
 		return PPE_DRV_RET_TUN_RPS_CREATE_RULE_FAIL;
 	}
 
@@ -1281,8 +1266,8 @@ ppe_drv_ret_t ppe_drv_tun_rps_rule_create(struct ppe_drv_tun_rps_rule_create *ru
 		ppe_drv_warn("%p: Failed to configure UDF for RPS rule", rule_create);
 		ppe_drv_tun_tpr_entry_deref(tpr);
 		ppe_drv_tun_prgm_prsr_deref(pgm);
+		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if);
 		spin_unlock_bh(&p->lock);
-		ppe_drv_tun_rps_l3_if_deconfigure(tun_l3_if, NULL);
 		return PPE_DRV_RET_TUN_RPS_CREATE_RULE_FAIL;
 	}
 

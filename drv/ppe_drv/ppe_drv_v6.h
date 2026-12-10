@@ -10,6 +10,9 @@
 					/* Return direction flow is valid. */
 #define PPE_DRV_V6_CONN_FLAG_TYPE_MAPT	0x00000002
 					/* Connection type is MAP-T */
+#define PPE_DRV_V6_CONN_FLAG_SAWF_VALID 0x00000004
+                                        /* SAWF statistics is valid. */
+
 /*
  * Bit flags for flow entry.
  */
@@ -218,6 +221,13 @@ struct ppe_drv_v6_conn_flow {
 	 * Host Qdisc hierarchy info
 	 */
 	struct ppe_drv_flow_host_qdisc_info qdisc_info;
+
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	/*
+	 * FLS connection
+	 */
+	void *fls_conn;
+#endif
 
 	/*
 	 * Statistics for this flow entry

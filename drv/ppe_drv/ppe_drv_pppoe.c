@@ -103,7 +103,7 @@ bool ppe_drv_pppoe_deref(struct ppe_drv_pppoe *pppoe)
 #ifdef PPE_TUNNEL_ENABLE
 /*
  * ppe_drv_pppoe_tl_l3_if_get
- *	Get ti_l3_if and take reference on pppoe
+ *	Get tl_l3_if and take reference on it
  */
 struct ppe_drv_tun_l3_if *ppe_drv_pppoe_tl_l3_if_get(struct ppe_drv_pppoe *pppoe)
 {
@@ -112,7 +112,6 @@ struct ppe_drv_tun_l3_if *ppe_drv_pppoe_tl_l3_if_get(struct ppe_drv_pppoe *pppoe
 		return NULL;
 	}
 
-	ppe_drv_pppoe_ref(pppoe);
 	return ppe_drv_tun_l3_if_ref(pppoe->tl_l3_if);
 }
 
@@ -123,7 +122,7 @@ struct ppe_drv_tun_l3_if *ppe_drv_pppoe_tl_l3_if_get(struct ppe_drv_pppoe *pppoe
 bool ppe_drv_pppoe_tl_l3_if_detach(struct ppe_drv_pppoe *pppoe)
 {
 	fal_intf_id_t pppoe_intf;
-	sw_error_t err;
+	bool status = true;
 
 	if (!pppoe->tl_l3_if) {
 		ppe_drv_warn("%p: tl_l3_if is already detached from pppoe", pppoe);
@@ -132,19 +131,17 @@ bool ppe_drv_pppoe_tl_l3_if_detach(struct ppe_drv_pppoe *pppoe)
 
 	memset(&pppoe_intf, 0, sizeof(fal_intf_id_t));
 
-	err = fal_pppoe_l3_intf_set(PPE_DRV_SWITCH_ID, pppoe->index, FAL_INTF_TYPE_TUNNEL, &pppoe_intf);
-	if (err != SW_OK) {
+	if (fal_pppoe_l3_intf_set(PPE_DRV_SWITCH_ID, pppoe->index, FAL_INTF_TYPE_TUNNEL, &pppoe_intf) != SW_OK) {
 		ppe_drv_warn("%p: Failed to clear tl_l3_if for PPPoE", pppoe);
-		return false;
+		status = false;
 	}
 
 	ppe_drv_info("%p: tl_l3_if %p detached from PPPoE", pppoe, pppoe->tl_l3_if);
 
 	pppoe->tl_l3_if = NULL;
-
 	ppe_drv_pppoe_deref(pppoe);
 
-	return true;
+	return status;
 }
 
 /*

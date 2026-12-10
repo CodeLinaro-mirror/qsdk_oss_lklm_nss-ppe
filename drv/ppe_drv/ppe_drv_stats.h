@@ -325,6 +325,48 @@ struct ppe_drv_stats_policer {
 	atomic64_t success_hw_acl_policer_create_cfg;	/* Fail to reset ACL policer config */
 };
 
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+/*
+ * ppe_drv_stats_stc
+ *	Message structure for STC (Smart Traffic Classifier) stats.
+ */
+struct ppe_drv_stats_stc {
+	atomic64_t flow_add_success;			/* Successful flow additions */
+	atomic64_t flow_add_fail_no_counter;		/* Flow add failed due to no available counters */
+	atomic64_t flow_del_success;			/* Successful flow deletions */
+	atomic64_t timer_callback_count;		/* Number of timer callbacks executed */
+	atomic64_t hw_read_fail;			/* Failed HW counter reads */
+	atomic64_t stats_update_success;		/* Successful stats updates to callback */
+	atomic64_t buffer_switch_count;			/* Number of buffer switches */
+	atomic64_t sampling_miss_count;			/* Sampling window miss counter */
+	atomic64_t active_to_available;			/* Flows moved from active to available list */
+	atomic64_t window_en_fail;			/* Window enable failed */
+	atomic64_t window_dis_fail;			/* Window disable failed */
+	atomic64_t fls_conn_null;			/* FLS connection NULL */
+	atomic64_t no_avail_list;			/* NO Available list */
+	atomic64_t flow_sampling_id_fail;		/* Flow sampling id failed */
+	atomic64_t return_sampling_id_fail;		/* Return sampling id failed */
+	atomic64_t buff_status_fail;			/* Buffer status get failed */
+	atomic64_t buff_clear_fail;			/* Buffer status clear failed */
+	atomic64_t miss_counter_clear_fail;		/* Miss counter clear failed */
+	atomic64_t miss_counter_get_fail;		/* Miss counter get failed */
+	atomic64_t evict_node_not_found;		/* Evict failed - node not found */
+	atomic64_t v4_add_null_conn;			/* v4 add failed - NULL connection */
+	atomic64_t v4_timer_start_fail;			/* v4 add failed - timer start failure */
+	atomic64_t v6_add_null_conn;			/* v6 add failed - NULL connection */
+	atomic64_t v6_timer_start_fail;			/* v6 add failed - timer start failure */
+	atomic64_t num_flow_evicted;			/* Total number of flows evicted */
+	atomic64_t cb_already_registered;		/* Register failed - callbacks already set */
+	atomic64_t burst_threshold_set_fail;		/* Burst threshold FAL config failed */
+	atomic64_t burst_short_intvl_set_fail;		/* Burst short interval FAL config failed */
+	atomic64_t burst_long_intvl_set_fail;		/* Burst long interval FAL config failed */
+	atomic64_t sampling_time_set_fail;		/* Sampling time FAL config failed */
+	atomic64_t sampling_ctrl_set_fail;		/* Sampling control FAL config failed */
+	atomic64_t config_node_alloc_fail;		/* Config failed - polling node alloc failure */
+	atomic64_t config_no_nodes_fail;		/* Config failed - no nodes allocated */
+};
+#endif
+
 /*
  * ppe_drv_stats_if_map
  *	Message structure for if_map stats.
@@ -357,6 +399,9 @@ struct ppe_drv_stats {
 	struct ppe_drv_stats_sawf_sc sawf_sc_stats[PPE_DRV_SAWF_SC_MAX];	/* Per service-class stats */
 	struct ppe_drv_stats_acl acl_stats;
 	struct ppe_drv_stats_policer policer_stats;
+#ifdef NSS_PPE_FEATURE_SAWF_ENABLE
+	struct ppe_drv_stats_stc stc_stats;
+#endif
 };
 
 /*
